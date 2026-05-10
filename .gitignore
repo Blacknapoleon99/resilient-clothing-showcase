@@ -1,0 +1,85 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment variables - CRITICAL: Never commit these!
+.env
+.env.*
+.dev.vars
+*.local
+jwt-secret.txt
+
+# Sensitive documentation - Contains credentials
+SETUP-COMPLETE.md
+QUICK-REFERENCE.md
+setup-cloudflare.ps1
+generate-jwt-secret.ps1
+create-env-files.ps1
+create-wrangler-config.ps1
+verify-gitignore.ps1
+
+# Local and production config
+server/wrangler.toml
+wrangler.toml
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cert
+*.jks
+*.keystore
+*.mobileprovision
+*.env.backup
+
+# Build outputs
+dist/
+build/
+.wrangler/
+.next/
+.vercel/
+.turbo/
+.cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Testing
+coverage/
+.nyc_output/
+
+# Temporary
+.tmp/
+temp/
+.playwright-mcp/
+tmp/
+output/
+backups/
+secrets/
+credentials/
+
+# Agent/editor private state
+.agent/
+.agents/
+.claude/
+.cursor/
+.gemini/
+.opencode/
+.trae/
+.windsurf/
+
+# Wrangler
+wrangler.toml.backup
+
+# Public showcase note: commit .env.example and server/wrangler.toml.example only.

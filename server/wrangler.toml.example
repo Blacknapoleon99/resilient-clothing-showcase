@@ -1,0 +1,24 @@
+name = "resilient-api-demo"
+main = "src/index.ts"
+compatibility_date = "2025-10-29"
+compatibility_flags = ["nodejs_compat"]
+
+# Public showcase template.
+# Copy this file to wrangler.toml and replace every placeholder with your own
+# Cloudflare development resources. Do not commit production identifiers.
+account_id = "replace_me"
+
+[vars]
+ENVIRONMENT = "development"
+FRONTEND_URL = "http://localhost:5173"
+API_URL = "http://localhost:8787"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "resilient-demo-db"
+database_id = "replace_me"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "resilient-demo-images"
+preview_bucket_name = "resilient-demo-images"

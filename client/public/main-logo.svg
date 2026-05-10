@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">LOGO MARK</title>
+  <desc id="desc">Safe demo placeholder artwork for the public showcase repository.</desc>
+  <rect width="1200" height="900" fill="#f4f1ea"/>
+  <rect x="110" y="90" width="980" height="720" rx="18" fill="#111"/>
+  <rect x="165" y="145" width="870" height="610" rx="12" fill="#fff"/>
+  <path d="M260 645 C380 470 475 565 560 420 C650 265 780 320 930 210 L930 690 L260 690 Z" fill="#d7b56d" opacity="0.88"/>
+  <circle cx="352" cy="278" r="74" fill="#111" opacity="0.94"/>
+  <text x="600" y="418" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="700" fill="#111">LOGO MARK</text>
+  <text x="600" y="482" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#555">public-safe demo asset</text>
+</svg>

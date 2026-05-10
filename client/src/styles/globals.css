@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-black text-white font-sans antialiased;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .timer-fire-stack {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .timer-fire-layer {
+    grid-area: 1 / 1;
+    display: inline-block;
+  }
+
+  .timer-fire-number {
+    transform-origin: center bottom;
+    will-change: transform, filter, opacity;
+  }
+
+  .timer-fire-number--base {
+    background: linear-gradient(180deg, #ffd8a6 0%, #ff934f 18%, #ff4b28 42%, #e11d13 72%, #7f0703 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 0 0.15em rgba(255, 128, 76, 0.5)) drop-shadow(0 0 0.38em rgba(255, 56, 23, 0.35));
+    animation: timer-fire-core 1.55s ease-in-out infinite alternate;
+  }
+
+  .timer-fire-number--glow {
+    color: rgba(255, 84, 34, 0.42);
+    filter: blur(0.16em);
+    opacity: 0.95;
+    transform: translateY(-0.03em) scale(1.015, 1.08);
+    animation: timer-fire-glow 1.2s ease-in-out infinite alternate;
+  }
+
+  .timer-fire-number--flare {
+    background: linear-gradient(180deg, rgba(255, 244, 212, 0.95) 0%, rgba(255, 181, 96, 0.92) 18%, rgba(255, 86, 35, 0.58) 55%, rgba(255, 26, 11, 0) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    mix-blend-mode: screen;
+    opacity: 0.78;
+    filter: blur(0.025em);
+    animation: timer-fire-flicker 0.95s steps(3, end) infinite;
+  }
+}
+
+@keyframes timer-fire-core {
+  0% {
+    transform: translateY(0) scale(1, 1);
+    filter: drop-shadow(0 0 0.12em rgba(255, 120, 62, 0.45)) drop-shadow(0 0 0.32em rgba(255, 57, 20, 0.28));
+  }
+
+  35% {
+    transform: translateY(-0.015em) scale(0.997, 1.02);
+    filter: drop-shadow(0 0 0.14em rgba(255, 151, 91, 0.55)) drop-shadow(0 0 0.42em rgba(255, 70, 20, 0.34));
+  }
+
+  70% {
+    transform: translateY(0.01em) scale(1.003, 0.992);
+    filter: drop-shadow(0 0 0.11em rgba(255, 109, 50, 0.46)) drop-shadow(0 0 0.3em rgba(239, 33, 11, 0.26));
+  }
+
+  100% {
+    transform: translateY(-0.02em) scale(0.996, 1.028);
+    filter: drop-shadow(0 0 0.16em rgba(255, 166, 96, 0.6)) drop-shadow(0 0 0.5em rgba(255, 77, 25, 0.36));
+  }
+}
+
+@keyframes timer-fire-glow {
+  0% {
+    opacity: 0.68;
+    transform: translateY(-0.015em) scale(1, 1.045);
+  }
+
+  50% {
+    opacity: 0.96;
+    transform: translateY(-0.05em) scale(1.026, 1.125);
+  }
+
+  100% {
+    opacity: 0.78;
+    transform: translateY(-0.028em) scale(1.012, 1.08);
+  }
+}
+
+@keyframes timer-fire-flicker {
+  0% {
+    opacity: 0.56;
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+
+  25% {
+    opacity: 0.8;
+    transform: translate3d(-0.012em, -0.022em, 0) scale(1.014, 1.04);
+  }
+
+  50% {
+    opacity: 0.62;
+    transform: translate3d(0.01em, -0.04em, 0) scale(0.996, 1.08);
+  }
+
+  75% {
+    opacity: 0.88;
+    transform: translate3d(-0.008em, -0.028em, 0) scale(1.02, 1.06);
+  }
+
+  100% {
+    opacity: 0.6;
+    transform: translate3d(0.012em, -0.015em, 0) scale(0.998, 1.02);
+  }
+}

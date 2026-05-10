@@ -1,0 +1,50 @@
+{
+  "name": "resilient-api",
+  "version": "1.0.0",
+  "description": "RESILIENT E-Commerce Backend API",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:dev": "wrangler deploy --env development",
+    "deploy:prod": "wrangler deploy --env production",
+    "db:reconcile:dev": "node scripts/reconcile-d1-schema.mjs development",
+    "db:reconcile:prod": "node scripts/reconcile-d1-schema.mjs production",
+    "db:generate": "drizzle-kit generate:sqlite",
+    "db:migrate:dev": "wrangler d1 execute resilient-db-dev --local --file=./migrations/0001_initial.sql",
+    "db:migrate:prod": "wrangler d1 execute resilient-db-prod --file=./migrations/0001_initial.sql",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify:core-wiring": "node scripts/verify-core-wiring.mjs",
+    "verify:admin-contracts": "node scripts/verify-admin-contracts.mjs",
+    "verify:admin-consistency": "node scripts/verify-admin-consistency.mjs",
+    "lint": "eslint src scripts --report-unused-disable-directives --max-warnings 0",
+    "format": "prettier --write \"src/**/*.ts\""
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "drizzle-orm": "^0.33.0",
+    "hono": "^4.12.5",
+    "jose": "^5.9.3",
+    "otplib": "^13.1.1",
+    "qrcode": "^1.5.4",
+    "resend": "^6.3.0",
+    "stripe": "^20.1.2",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241022.0",
+    "@eslint/js": "^9.38.0",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/qrcode": "^1.5.6",
+    "drizzle-kit": "^0.24.2",
+    "eslint": "^9.12.0",
+    "globals": "^15.15.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.4",
+    "typescript-eslint": "^8.46.1",
+    "vitest": "^2.1.2",
+    "wrangler": "^4.50.0"
+  }
+}
