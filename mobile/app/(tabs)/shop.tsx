@@ -2,17 +2,18 @@ import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet'
 import { FlashList } from '@shopify/flash-list'
 import { useQuery } from '@tanstack/react-query'
 import { Ionicons } from '@expo/vector-icons'
-import { useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
+import * as WebBrowser from 'expo-web-browser'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AppHeader } from '@/components/app-header'
-import { LockedState } from '@/components/locked-state'
 import { PageTurnScene } from '@/components/page-turn-scene'
 import { ProductCard } from '@/components/product-card'
 import { api } from '@/lib/api'
-import { COLORS, RADIUS, TYPE } from '@/lib/config'
-import { triggerSelectionFeedback } from '@/lib/feedback'
+import { COLORS, RADIUS, SITE_BASE, TYPE } from '@/lib/config'
+import { triggerLightImpact, triggerSelectionFeedback } from '@/lib/feedback'
+import { useAutoHidingNavbar } from '@/lib/useAutoHidingNavbar'
 import type { ShopSegmentKey } from '@/lib/types'
 import { useAppState } from '@/providers/app-provider'
 
@@ -28,6 +29,7 @@ const SORT_OPTIONS: { value: SortMode; label: string }[] = [
 type SheetMode = 'collections' | 'sort' | null
 
 export default function ShopScreen() {
+  const { onScroll } = useAutoHidingNavbar()
   const { previewUnlocked, launched, preferredShopSegment, setPreferredShopSegment } = useAppState()
   const { category: categoryParam, segment: segmentParam } = useLocalSearchParams<{ category?: string; segment?: string }>()
   const [search, setSearch] = useState('')
@@ -38,12 +40,11 @@ export default function ShopScreen() {
   const deferredSearch = useDeferredValue(search)
   const bottomSheetRef = useRef<BottomSheetModal>(null)
 
-  const productsQuery = useQuery({ queryKey: ['products'], queryFn: api.fetchProducts, enabled: previewUnlocked || launched })
+  const productsQuery = useQuery({ queryKey: ['products'], queryFn: api.fetchProducts })
   const products = useMemo(() => productsQuery.data || [], [productsQuery.data])
   const shopSegmentsQuery = useQuery({
     queryKey: ['shop-segments', products.map((product) => product.id).join('|')],
     queryFn: () => api.fetchShopSegments(products),
-    enabled: previewUnlocked || launched,
   })
 
   const segmentProducts = useMemo(() => {
@@ -125,19 +126,6 @@ export default function ShopScreen() {
     setSheetMode(null)
   }
 
-  if (!previewUnlocked && !launched) {
-    return (
-      <PageTurnScene>
-        <SafeAreaView style={styles.safe}>
-          <View style={styles.lockedContent}>
-            <AppHeader title="Shop" />
-            <LockedState title="Preview Locked" message="Unlock the launch gate from Home before browsing the full catalog." />
-          </View>
-        </SafeAreaView>
-      </PageTurnScene>
-    )
-  }
-
   return (
     <PageTurnScene>
       <SafeAreaView style={styles.safe}>
@@ -153,10 +141,54 @@ export default function ShopScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.listContent}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           ListHeaderComponent={(
             <View style={styles.headerContent}>
-              <AppHeader title="Shop" subtitle="A sharper view of the live RESILIENT collection." />
+              <AppHeader
+                title="Shop"
+                subtitle="Live RESILIENT collection — unlocked & ready."
+                showBack={false}
+                rightAction={
+                  <Pressable
+                    style={styles.headerBagBtn}
+                    onPress={() => {
+                      void triggerSelectionFeedback()
+                      router.push('/cart')
+                    }}
+                  >
+                    <Ionicons name="bag-outline" size={22} color={COLORS.text} />
+                  </Pressable>
+                }
+              />
 
+              {/* VINTAGE TEES SPOTLIGHT BANNER */}
+              <Pressable
+                style={styles.vintageShopBanner}
+                onPress={() => {
+                  void triggerLightImpact()
+                  router.push('/vintage-tees')
+                }}
+              >
+                <View style={styles.vintageShopBannerTop}>
+                  <View style={styles.vintageShopBadge}>
+                    <Ionicons name="flame" size={12} color={COLORS.gold} />
+                    <Text style={styles.vintageShopBadgeText}>VINTAGE COLLECTION</Text>
+                  </View>
+                  <Text style={styles.vintageShopCount}>29 DESIGNS</Text>
+                </View>
+                <View style={styles.vintageShopBannerBody}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.vintageShopBannerTitle}>Vintage Tees Drop</Text>
+                    <Text style={styles.vintageShopBannerSubtitle}>Explore race-night tees with front & back graphics</Text>
+                  </View>
+                  <View style={styles.vintageShopArrow}>
+                    <Ionicons name="arrow-forward" size={16} color="#050505" />
+                  </View>
+                </View>
+              </Pressable>
+
+              {/* SEGMENT BUTTONS (ALL / MEN / WOMEN) */}
               <View style={styles.segmentedRow}>
                 {([
                   { key: 'all' as const, label: 'All' },
@@ -178,21 +210,30 @@ export default function ShopScreen() {
                 ))}
               </View>
 
+              {/* SEARCH BAR */}
               <View style={styles.searchRow}>
                 <Ionicons name="search-outline" size={18} color={COLORS.textSoft} />
                 <TextInput
                   value={search}
                   onChangeText={setSearch}
-                  placeholder="Search products"
+                  placeholder="Search products..."
                   placeholderTextColor={COLORS.textSoft}
                   style={styles.search}
                 />
+                {search.length > 0 ? (
+                  <Pressable onPress={() => setSearch('')} hitSlop={10}>
+                    <Ionicons name="close-circle" size={18} color={COLORS.textSoft} />
+                  </Pressable>
+                ) : null}
               </View>
 
+              {/* FILTERS ROW */}
               <View style={styles.filterRow}>
                 <Pressable style={styles.filterButton} onPress={() => openSheet('collections')}>
                   <Text style={styles.filterLabel}>Collection</Text>
-                  <Text style={styles.filterValue}>{category === 'ALL' ? 'All' : category}</Text>
+                  <Text style={styles.filterValue}>
+                    {category === 'ALL' ? 'All' : category.replace(/_/g, ' ')}
+                  </Text>
                 </Pressable>
                 <Pressable style={styles.filterButton} onPress={() => openSheet('sort')}>
                   <Text style={styles.filterLabel}>Sort</Text>
@@ -201,7 +242,13 @@ export default function ShopScreen() {
               </View>
             </View>
           )}
-          ListEmptyComponent={<Text style={styles.empty}>No products match this search yet.</Text>}
+          ListEmptyComponent={
+            productsQuery.isLoading ? (
+              <Text style={styles.empty}>Loading collection...</Text>
+            ) : (
+              <Text style={styles.empty}>No products match this filter.</Text>
+            )
+          }
         />
 
         <BottomSheetModal
@@ -217,7 +264,10 @@ export default function ShopScreen() {
             <View style={styles.sheetList}>
               {(sheetMode === 'sort'
                 ? SORT_OPTIONS.map((option) => ({ key: option.value, label: option.label }))
-                : categories.map((value) => ({ key: value, label: value }))
+                : categories.map((value) => ({
+                    key: value,
+                    label: value === 'ALL' ? 'All Products' : value.replace(/_/g, ' '),
+                  }))
               ).map((option) => {
                 const active = sheetMode === 'sort' ? sort === option.key : category === option.key
                 return (
@@ -252,22 +302,76 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  lockedContent: {
-    flex: 1,
-    paddingHorizontal: 18,
-    paddingTop: 12,
-    paddingBottom: 32,
-    gap: 16,
+  headerBagBtn: {
+    padding: 6,
   },
   listContent: {
-    paddingHorizontal: 18,
-    paddingTop: 12,
+    paddingHorizontal: 16,
+    paddingTop: 10,
     paddingBottom: 120,
   },
   headerContent: {
-    gap: 16,
-    paddingBottom: 18,
+    gap: 14,
+    paddingBottom: 16,
   },
+  /* VINTAGE BANNER IN SHOP */
+  vintageShopBanner: {
+    backgroundColor: '#111116',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(214, 171, 98, 0.3)',
+    padding: 14,
+    gap: 8,
+  },
+  vintageShopBannerTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  vintageShopBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(214, 171, 98, 0.12)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  vintageShopBadgeText: {
+    color: COLORS.gold,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+  },
+  vintageShopCount: {
+    color: COLORS.textSoft,
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  vintageShopBannerBody: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  vintageShopBannerTitle: {
+    color: COLORS.text,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  vintageShopBannerSubtitle: {
+    color: COLORS.textMuted,
+    fontSize: 12,
+  },
+  vintageShopArrow: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: COLORS.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  /* SEGMENT CONTROLS */
   segmentedRow: {
     flexDirection: 'row',
     gap: 8,
@@ -290,6 +394,8 @@ const styles = StyleSheet.create({
   segmentLabelActive: {
     color: '#050505',
   },
+
+  /* SEARCH & FILTER */
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -298,6 +404,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     paddingHorizontal: 14,
     paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   search: {
     flex: 1,
@@ -316,6 +424,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     gap: 2,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   filterLabel: {
     color: COLORS.textSoft,
@@ -337,6 +447,7 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontSize: 15,
     paddingTop: 18,
+    textAlign: 'center',
   },
   sheetBackground: {
     backgroundColor: COLORS.surfaceRaised,

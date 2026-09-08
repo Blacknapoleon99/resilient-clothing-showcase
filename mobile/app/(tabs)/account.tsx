@@ -314,7 +314,7 @@ export default function AccountScreen() {
     return (
       <PageTurnScene>
         <Screen>
-          <AppHeader title="Account" subtitle="Orders, saved items, support, and account settings." />
+          <AppHeader title="Account" subtitle="Orders, saved items, support, and account settings." showBack={false} />
 
           <View style={styles.profileHero}>
             <Text style={styles.profileEyebrow}>Signed in</Text>
@@ -412,7 +412,7 @@ export default function AccountScreen() {
   return (
     <PageTurnScene>
       <Screen>
-        <AppHeader title="Account" subtitle="Sign in to sync saved products, orders, support, and your account details." />
+        <AppHeader title="Account" subtitle="Sign in to sync saved products, orders, support, and your account details." showBack={false} />
 
         <View style={styles.authModeRow}>
           <Pressable style={[styles.authModeButton, mode === 'login' ? styles.authModeButtonActive : null]} onPress={() => setMode('login')}>

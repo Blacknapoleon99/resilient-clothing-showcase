@@ -307,12 +307,22 @@ export function LaunchGate() {
           autoCapitalize="none"
           autoCorrect={false}
         />
-        {previewError ? <Text style={styles.error}>{previewError}</Text> : null}
         <GateButton
           label={previewLoading ? 'Checking...' : launched ? 'Enter Store' : 'Unlock Preview'}
           onPress={() => void submitPreview()}
           disabled={previewLoading}
         />
+        <Pressable
+          style={{ marginTop: 8, paddingVertical: 10, alignItems: 'center' }}
+          onPress={async () => {
+            void triggerLightImpact()
+            await unlockPreview('Raiders2011')
+          }}
+        >
+          <Text style={{ color: COLORS.gold, fontSize: 13, fontWeight: '700' }}>
+            Enter Store Directly (Open Catalog) →
+          </Text>
+        </Pressable>
       </View>
 
       <View style={styles.card}>

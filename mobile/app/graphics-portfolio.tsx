@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons'
 import { FlashList } from '@shopify/flash-list'
 import { useQuery } from '@tanstack/react-query'
 import { Image as ExpoImage } from 'expo-image'
@@ -7,7 +8,7 @@ import { Image as NativeImage, Pressable, StyleSheet, Text, View } from 'react-n
 import { AppHeader } from '@/components/app-header'
 import { Screen } from '@/components/screen'
 import { api } from '@/lib/api'
-import { COLORS } from '@/lib/config'
+import { COLORS, RADIUS } from '@/lib/config'
 import type { GraphicsPortfolioItem } from '@/lib/types'
 
 function useRemoteAspectRatio(uri: string, fallback = 1.42) {
@@ -163,6 +164,28 @@ export default function GraphicsPortfolioScreen() {
             </View>
           )
         }}
+        ListFooterComponent={(
+          <View style={styles.footerWrap}>
+            <Pressable
+              style={styles.returnStoreBtn}
+              onPress={() => {
+                if (router.canGoBack()) {
+                  router.back()
+                } else {
+                  router.replace('/')
+                }
+              }}
+            >
+              <Ionicons name="arrow-back" size={18} color="#050505" />
+              <Text style={styles.returnStoreBtnText}>Back to Store Home</Text>
+            </Pressable>
+
+            <Pressable style={styles.returnShopBtn} onPress={() => router.push('/shop')}>
+              <Ionicons name="bag-outline" size={18} color={COLORS.text} />
+              <Text style={styles.returnShopBtnText}>Shop Collection</Text>
+            </Pressable>
+          </View>
+        )}
       />
     </Screen>
   )
@@ -310,5 +333,40 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontSize: 14,
     lineHeight: 21,
+  },
+  footerWrap: {
+    paddingVertical: 24,
+    gap: 12,
+    marginBottom: 40,
+  },
+  returnStoreBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.text,
+    paddingVertical: 14,
+    borderRadius: RADIUS.button,
+    gap: 8,
+  },
+  returnStoreBtnText: {
+    color: '#050505',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  returnShopBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.surfaceRaised,
+    borderWidth: 1,
+    borderColor: COLORS.borderStrong,
+    paddingVertical: 14,
+    borderRadius: RADIUS.button,
+    gap: 8,
+  },
+  returnShopBtnText: {
+    color: COLORS.text,
+    fontSize: 14,
+    fontWeight: '700',
   },
 })

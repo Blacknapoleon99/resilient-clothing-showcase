@@ -22,7 +22,7 @@ export default function OrdersScreen() {
     return (
       <PageTurnScene>
         <Screen>
-          <AppHeader title="Orders" subtitle="Sign in to view past orders and tracking updates." />
+          <AppHeader title="Orders" subtitle="Sign in to view past orders and tracking updates." showBack={false} />
           <LockedState title="Sign In Required" message="Order history becomes available as soon as you log in from the Account tab." />
         </Screen>
       </PageTurnScene>
@@ -32,7 +32,7 @@ export default function OrdersScreen() {
   return (
     <PageTurnScene>
       <Screen scroll={false}>
-        <AppHeader title="Orders" subtitle="Your live order history, tracking details, and return entry all sync from the same RESILIENT account." />
+        <AppHeader title="Orders" subtitle="Your live order history, tracking details, and return entry all sync from the same RESILIENT account." showBack={false} />
 
         <View style={styles.actionRow}>
           <Pressable style={styles.utilityCard} onPress={() => router.push('/returns')}>

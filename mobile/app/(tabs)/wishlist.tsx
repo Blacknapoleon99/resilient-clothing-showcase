@@ -26,7 +26,7 @@ export default function WishlistScreen() {
   if (!session) {
     return (
       <Screen>
-        <AppHeader title="Wishlist" subtitle="Sign in to sync your saved pieces." />
+        <AppHeader title="Wishlist" subtitle="Sign in to sync your saved pieces." showBack={false} />
         <LockedState title="Sign In Required" message="Wishlist sync is available once you log in from the Account tab." />
       </Screen>
     )
@@ -34,7 +34,7 @@ export default function WishlistScreen() {
 
   return (
     <Screen scroll={false}>
-      <AppHeader title="Wishlist" subtitle="Your saved pieces stay tied to the current account." />
+      <AppHeader title="Wishlist" subtitle="Your saved pieces stay tied to the current account." showBack={false} />
       <FlashList
         data={wishlistQuery.data || []}
         keyExtractor={(item) => item.id}

@@ -144,7 +144,7 @@ export default function CartScreen() {
 
   return (
     <Screen>
-      <AppHeader title="Cart" subtitle="Review your bag, confirm contact details, and continue to secure checkout." />
+      <AppHeader title="Cart" subtitle="Review your bag, confirm contact details, and continue to secure checkout." showBack={true} />
 
       {cart.length === 0 ? (
         <View style={styles.card}>

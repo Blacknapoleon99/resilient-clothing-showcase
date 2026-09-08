@@ -211,6 +211,7 @@ export default function CreativeServicesScreen() {
       <AppHeader
         title="Creative Services"
         subtitle="Commission design and digital work from RESILIENT."
+        showBack={true}
       />
 
       <View style={styles.highlightCard}>
@@ -404,6 +405,16 @@ export default function CreativeServicesScreen() {
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Pressable style={styles.primaryButton} onPress={() => void submit()} disabled={loading || uploadingCount > 0}>
         <Text style={styles.primaryButtonLabel}>{loading ? 'Opening Checkout...' : 'Continue To Secure Checkout'}</Text>
+      </Pressable>
+
+      <Pressable
+        style={styles.cancelReturnBtn}
+        onPress={() => {
+          if (router.canGoBack()) router.back()
+          else router.replace('/')
+        }}
+      >
+        <Text style={styles.cancelReturnBtnText}>Cancel & Return to Store</Text>
       </Pressable>
     </Screen>
   )
@@ -690,5 +701,20 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: 13,
     fontWeight: '800',
+  },
+  cancelReturnBtn: {
+    borderRadius: 999,
+    backgroundColor: COLORS.surfaceRaised,
+    borderWidth: 1,
+    borderColor: COLORS.borderStrong,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginTop: 10,
+    marginBottom: 40,
+  },
+  cancelReturnBtnText: {
+    color: COLORS.textMuted,
+    fontSize: 13,
+    fontWeight: '700',
   },
 })

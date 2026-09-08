@@ -100,7 +100,7 @@ export default function ProductDetailScreen() {
 
   return (
     <Screen scroll={false} contentContainerStyle={styles.screenContent}>
-      <AppHeader title="Product" subtitle={product.category} />
+      <AppHeader title="Product" subtitle={product.category} showBack={true} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <View style={styles.galleryShell}>

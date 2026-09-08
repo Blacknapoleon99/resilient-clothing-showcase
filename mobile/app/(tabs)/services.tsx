@@ -41,7 +41,7 @@ export default function ServicesScreen() {
   return (
     <PageTurnScene>
       <Screen>
-        <AppHeader title="Studio" subtitle="Custom projects, visual work, and featured digital builds." />
+        <AppHeader title="Studio" subtitle="Custom projects, visual work, and featured digital builds." showBack={false} />
 
         <View style={styles.hero}>
           <View style={styles.heroImageShell}>

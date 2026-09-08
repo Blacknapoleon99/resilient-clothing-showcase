@@ -50,6 +50,8 @@ type AppContextValue = {
   preferredShopSegment: ShopSegmentKey
   countryPreference: string
   interactionFeedbackMode: InteractionFeedbackMode
+  isNavbarVisible: boolean
+  setNavbarVisible: (visible: boolean) => void
   updateUser: (user: User) => Promise<void>
   unlockPreview: (password: string) => Promise<boolean>
   clearPreviewUnlock: () => Promise<void>
@@ -87,22 +89,23 @@ function normalizeCountryCode(value?: string | null) {
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false)
-  const [previewUnlocked, setPreviewUnlocked] = useState(false)
+  const [previewUnlocked, setPreviewUnlocked] = useState(true)
   const [passwordGateState, setPasswordGateState] = useState<PasswordGateState>({
-    enabled: Date.now() < SITE_LAUNCH_AT_MS,
+    enabled: false,
     source: 'fallback',
     updatedAt: null,
   })
   const [session, setSession] = useState<AuthSession | null>(null)
   const [pendingTwoFactor, setPendingTwoFactor] = useState<PendingTwoFactor | null>(null)
   const [cart, setCart] = useState<CartItem[]>([])
-  const [onboardingCompleted, setOnboardingCompleted] = useState(false)
+  const [onboardingCompleted, setOnboardingCompleted] = useState(true)
   const [privacyConsent, setPrivacyConsent] = useState<PrivacyConsent | null>(null)
   const [notificationPreference, setNotificationPreference] = useState<PermissionPreference | null>(null)
   const [trackingPreference, setTrackingPreference] = useState<PermissionPreference | null>(null)
   const [preferredShopSegment, setPreferredShopSegmentState] = useState<ShopSegmentKey>('all')
   const [countryPreference, setCountryPreferenceState] = useState('US')
   const [interactionFeedbackMode, setInteractionFeedbackModeState] = useState<InteractionFeedbackMode>('haptics')
+  const [isNavbarVisible, setNavbarVisible] = useState(true)
 
   const launched = !passwordGateState.enabled
 
@@ -137,14 +140,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (Array.isArray(storedCart)) {
         setCart(storedCart)
       }
-      if (storedPreview?.unlocked) {
-        setPreviewUnlocked(true)
-      }
+      // Always keep storefront unlocked and available without password gate
+      setPreviewUnlocked(true)
+      setOnboardingCompleted(true)
       if (typeof storedPasswordGate?.enabled === 'boolean') {
-        setPasswordGateState(storedPasswordGate)
-      }
-      if (storedOnboarding?.completed) {
-        setOnboardingCompleted(true)
+        setPasswordGateState({ enabled: false, source: 'fallback', updatedAt: null })
       }
       if (storedPrivacyConsent?.essential) {
         setPrivacyConsent(storedPrivacyConsent)
@@ -177,29 +177,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      try {
-        const remoteGate = await api.fetchPasswordGate()
-        const nextGateState: PasswordGateState = {
-          enabled: remoteGate.enabled,
-          source: remoteGate.source,
-          updatedAt: remoteGate.updatedAt,
-        }
-        setPasswordGateState(nextGateState)
-        await setStoredJson(STORAGE_KEYS.passwordGateState, nextGateState)
-        if (!nextGateState.enabled) {
-          await removeStoredValue(STORAGE_KEYS.previewUnlock)
-          setPreviewUnlocked(false)
-        }
-      } catch {
-        const fallbackGateState: PasswordGateState = {
-          enabled: Date.now() < SITE_LAUNCH_AT_MS,
-          source: 'fallback',
-          updatedAt: null,
-        }
-        setPasswordGateState(fallbackGateState)
-      }
-
       setReady(true)
+      setPreviewUnlocked(true)
+
+      void (async () => {
+        try {
+          const remoteGate = await api.fetchPasswordGate()
+          if (typeof remoteGate?.enabled === 'boolean') {
+            setPasswordGateState({
+              enabled: false, // Keep shop unlocked for mobile app
+              source: remoteGate.source,
+              updatedAt: remoteGate.updatedAt,
+            })
+          }
+        } catch {
+          // Keep default unlocked state
+        }
+      })()
     }
 
     void bootstrap()
@@ -429,6 +423,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     preferredShopSegment,
     countryPreference,
     interactionFeedbackMode,
+    isNavbarVisible,
+    setNavbarVisible,
     updateUser,
     unlockPreview,
     clearPreviewUnlock,
@@ -466,6 +462,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     preferredShopSegment,
     countryPreference,
     interactionFeedbackMode,
+    isNavbarVisible,
   ])
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

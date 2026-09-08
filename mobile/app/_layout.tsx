@@ -65,6 +65,7 @@ function RootNavigator() {
       <Stack.Screen name="cart" options={{ presentation: 'modal' }} />
       <Stack.Screen name="graphics-portfolio" />
       <Stack.Screen name="graphics-portfolio-viewer" options={{ presentation: 'fullScreenModal' }} />
+      <Stack.Screen name="vintage-tees" />
       <Stack.Screen name="web-portfolio" />
       <Stack.Screen name="creative-services" />
       <Stack.Screen name="order/[id]" />
@@ -97,12 +98,12 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <AppProvider>
-            <BottomSheetModalProvider>
-              <ThemeProvider value={DarkTheme}>
+            <ThemeProvider value={DarkTheme}>
+              <BottomSheetModalProvider>
                 <RootNavigator />
                 <StatusBar style="light" />
-              </ThemeProvider>
-            </BottomSheetModalProvider>
+              </BottomSheetModalProvider>
+            </ThemeProvider>
           </AppProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

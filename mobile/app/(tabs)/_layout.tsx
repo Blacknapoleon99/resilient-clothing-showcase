@@ -1,34 +1,49 @@
-import { BlurView } from 'expo-blur'
 import { Ionicons } from '@expo/vector-icons'
 import { Tabs } from 'expo-router'
 import { useEffect } from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { Platform, StyleSheet, Text, View } from 'react-native'
 import { COLORS } from '@/lib/config'
 import { triggerSelectionFeedback, warmFeedbackAudio } from '@/lib/feedback'
+import { useAppState } from '@/providers/app-provider'
 
 function TabIcon({
   name,
   color,
+  badgeCount,
 }: {
   name: keyof typeof Ionicons.glyphMap
   color: string
+  badgeCount?: number
 }) {
-  return <Ionicons name={name} size={20} color={color} />
+  return (
+    <View style={styles.iconWrap}>
+      <Ionicons name={name} size={21} color={color} />
+      {badgeCount && badgeCount > 0 ? (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{badgeCount > 9 ? '9+' : badgeCount}</Text>
+        </View>
+      ) : null}
+    </View>
+  )
 }
 
 function TabBarBackground() {
   return (
-    <BlurView
-      intensity={Platform.OS === 'ios' ? 42 : 18}
-      tint="dark"
-      style={styles.blur}
-    >
-      <View style={styles.blurTint} />
-    </BlurView>
+    <View
+      style={[
+        StyleSheet.absoluteFillObject,
+        {
+          backgroundColor: '#09090b',
+        },
+      ]}
+    />
   )
 }
 
 export default function TabLayout() {
+  const { cart, isNavbarVisible } = useAppState()
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
+
   useEffect(() => {
     void warmFeedbackAudio()
   }, [])
@@ -39,23 +54,25 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: COLORS.text,
         tabBarInactiveTintColor: COLORS.textSoft,
-        tabBarBackground: () => <TabBarBackground />,
+        tabBarBackground: TabBarBackground,
         tabBarStyle: {
           position: 'absolute',
-          backgroundColor: 'transparent',
-          borderTopColor: COLORS.hairline,
-          height: 88,
-          paddingTop: 10,
-          paddingBottom: 20,
-          elevation: 0,
+          backgroundColor: '#09090b',
+          borderTopColor: 'rgba(255, 255, 255, 0.12)',
+          borderTopWidth: StyleSheet.hairlineWidth,
+          height: Platform.OS === 'ios' ? 88 : 68,
+          paddingTop: 8,
+          paddingBottom: Platform.OS === 'ios' ? 24 : 8,
+          elevation: 10,
+          transform: [{ translateY: isNavbarVisible ? 0 : 120 }],
         },
         tabBarItemStyle: {
           paddingTop: 2,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: '700',
-          letterSpacing: 0.15,
+          letterSpacing: 0.2,
           marginTop: 2,
         },
       }}
@@ -64,7 +81,27 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'home' : 'home-outline'} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={focused ? 'home' : 'home-outline'} color={color} />
+          ),
+        }}
+        listeners={{
+          tabPress: () => {
+            void triggerSelectionFeedback()
+          },
+        }}
+      />
+      <Tabs.Screen
+        name="vintage"
+        options={{
+          title: 'Vintage',
+          tabBarActiveTintColor: COLORS.gold,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon
+              name={focused ? 'flame' : 'flame-outline'}
+              color={focused ? COLORS.gold : color}
+            />
+          ),
         }}
         listeners={{
           tabPress: () => {
@@ -76,7 +113,13 @@ export default function TabLayout() {
         name="shop"
         options={{
           title: 'Shop',
-          tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'bag' : 'bag-outline'} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon
+              name={focused ? 'bag' : 'bag-outline'}
+              color={color}
+              badgeCount={cartCount}
+            />
+          ),
         }}
         listeners={{
           tabPress: () => {
@@ -88,7 +131,9 @@ export default function TabLayout() {
         name="orders"
         options={{
           title: 'Orders',
-          tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'receipt' : 'receipt-outline'} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={focused ? 'receipt' : 'receipt-outline'} color={color} />
+          ),
         }}
         listeners={{
           tabPress: () => {
@@ -100,7 +145,9 @@ export default function TabLayout() {
         name="account"
         options={{
           title: 'Account',
-          tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'person' : 'person-outline'} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={focused ? 'person' : 'person-outline'} color={color} />
+          ),
         }}
         listeners={{
           tabPress: () => {
@@ -115,12 +162,33 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
-  blur: {
+  solidTint: {
     ...StyleSheet.absoluteFillObject,
-    overflow: 'hidden',
+    backgroundColor: 'rgba(10, 10, 13, 0.88)',
   },
-  blurTint: {
-    flex: 1,
-    backgroundColor: 'rgba(9, 9, 10, 0.72)',
+  iconWrap: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 28,
+    height: 24,
+  },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -8,
+    backgroundColor: COLORS.gold,
+    borderRadius: 8,
+    minWidth: 16,
+    height: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  badgeText: {
+    color: '#0a0a0c',
+    fontSize: 9,
+    fontWeight: '900',
+    textAlign: 'center',
   },
 })
